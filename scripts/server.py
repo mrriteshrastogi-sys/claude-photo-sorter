@@ -26,7 +26,7 @@ def has_jev_key():
     if os.environ.get("JEV_KEY") or os.environ.get("TYPESAFE_API_KEY"):
         return True
     env = os.path.join(ROOT, ".env")
-    return os.path.exists(env) and bool(re.search(r"^(JEV_KEY|TYPESAFE_API_KEY)=\S", open(env).read(), re.M))
+    return os.path.exists(env) and bool(re.search(r"^(JEV_KEY|TYPESAFE_API_KEY)=\S", open(env, encoding="utf-8").read(), re.M))
 
 
 def state():
@@ -79,7 +79,9 @@ def categories_fingerprint():
 
 def stream(cmd):
     """Run one script, keep its output for the log, and read PROGRESS lines."""
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=ROOT)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         encoding="utf-8", errors="replace", cwd=ROOT,
+                         env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"})
     for line in p.stdout:
         line = line.rstrip()
         m = re.match(r"PROGRESS (\d+) (\d+)", line)
@@ -232,7 +234,7 @@ def pick_folder(prompt):
     script = ('tell application (path to frontmost application as text)\n'
               f'  POSIX path of (choose folder with prompt "{prompt}")\n'
               'end tell')
-    r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
+    r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, encoding="utf-8")
     return r.stdout.strip().rstrip("/") or None
 
 

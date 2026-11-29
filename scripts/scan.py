@@ -72,7 +72,7 @@ def video_info(path, thumb):
         return 0, 0, 0.0
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                         "stream=width,height:stream_tags=rotate:format=duration", "-of", "json", path],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     j = json.loads(r.stdout or "{}")
     s = (j.get("streams") or [{}])[0]
     w, h = s.get("width", 0), s.get("height", 0)
@@ -111,7 +111,7 @@ def process(args):
     sc = sidecar(path)
     if sc:
         try:
-            j = json.load(open(sc))
+            j = json.load(open(sc, encoding="utf-8"))
             rec["taken"] = int(j.get("photoTakenTime", {}).get("timestamp", 0)) or None
             g = j.get("geoData") or {}
             if g.get("latitude"):
