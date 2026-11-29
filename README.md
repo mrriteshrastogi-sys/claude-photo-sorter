@@ -79,6 +79,14 @@ Want a look without your own photos? Run `./start.sh --demo`.
 | Speed | About a minute per 1,000 files | About 75 seconds per 1,000 files |
 | Setup | Nothing | Put `JEV_KEY=your-key` in a `.env` file in this folder |
 
+## Sort by people (optional)
+
+Make a folder with one subfolder per person or group, each with a few photos of them (for example `People examples/Mom/`, `People examples/College friends/`). Put that folder's path under **Advanced → Sort by people** and press **Start sorting**. Photos with those people also go into `People/<name>/` in the sorted folder; a photo with several of them goes into each.
+
+People who show up often but aren't in your examples are saved to `work/faces/unknown/Person 1/` and so on. Rename such a folder to their name, move it into your examples folder, and sort again. Face recognition runs on your computer (OpenCV's free YuNet and SFace models, downloaded once into `models/`); nothing is uploaded.
+
+By hand: `.venv/bin/python scripts/faces.py --people "<examples folder>"` after scanning, then `apply.py`.
+
 ## Privacy
 
 - The dashboard only listens on `127.0.0.1`, so nothing else on your network can reach it.

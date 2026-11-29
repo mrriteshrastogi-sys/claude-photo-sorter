@@ -46,11 +46,16 @@ def state():
         },
         "jev_key": has_jev_key(),
         "claude_cli": bool(shutil.which("claude")),
+        "people": load(PEOPLE_SETTINGS, {}).get("people", ""),
+        "faces": load(os.path.join(DATA, "faces.json"), {}).get("matches") is not None,
         "overrides": len(load(OVERRIDES, {})),
         "job": {k: job[k] for k in ("step", "running", "code", "phase", "phases", "done", "total", "started", "phase_started", "timings")}
                | {"log": job["log"][-40:], "now": time.time()},
         "platform": sys.platform,
     }
+
+
+PEOPLE_SETTINGS = os.path.join(WORK, "people_folder.json")
 
 
 def live_labels():
@@ -113,6 +118,10 @@ def sort_all(args):
     dest = (args.get("dest") or "").strip()
     limit = int(args.get("limit") or 0)
     labeler = args.get("labeler") or "claude"
+    people = args.get("people")
+    people = (load(PEOPLE_SETTINGS, {}).get("people", "") if people is None else people).strip().strip('"')
+    if people and not os.path.isdir(os.path.expanduser(people)):
+        raise ValueError("The people folder doesn't exist. Check the path under Advanced, or leave it empty.")
     if not source or not os.path.isdir(os.path.expanduser(source)):
         raise ValueError("Choose the folder with your photos first.")
     if labeler == "claude" and not shutil.which("claude"):
@@ -122,7 +131,11 @@ def sort_all(args):
     src = load(os.path.join(DATA, "source.json"), {})
     have = os.path.exists(os.path.join(DATA, "inventory.json"))
     need_scan = not have or src.get("source") != os.path.expanduser(source) or int(src.get("limit") or 0) != limit
-    phases = (["scan"] if need_scan else []) + ["dupes", "label", "apply"]
+    phases = (["scan"] if need_scan else []) + ["dupes", "label"] + (["faces"] if people else []) + ["apply"]
+    if not people:  # sorting by people is switched off: forget the old matches
+        save(PEOPLE_SETTINGS, {"people": ""})
+        if os.path.exists(os.path.join(DATA, "faces.json")):
+            os.remove(os.path.join(DATA, "faces.json"))
 
     def body():
         def fail(code):
@@ -146,6 +159,8 @@ def sort_all(args):
             if not total or len(live_labels()) < 0.95 * total:
                 return fail(1)
             job["log"].append(f"A few files could not be labelled; they go to the catch-all folders.")
+        if people and run_phase("faces", [os.path.join(SCRIPTS, "faces.py"), "--people", people]):
+            return fail(1)
         if run_phase("apply", [os.path.join(SCRIPTS, "apply.py"), dest]):
             return fail(1)
         job.update(running=False, code=0, phase="done")
@@ -157,6 +172,7 @@ def run_single(step, args):
         "scan": ["scan.py", args.get("source", "")] + (["--limit", str(args["limit"])] if args.get("limit") else []),
         "dupes": ["dupes.py"], "estimate": ["label_jev.py", "--estimate"], "jev": ["label_jev.py"],
         "claude": ["label_claude.py"], "apply": ["apply.py", args.get("dest", "")],
+        "faces": ["faces.py"] + (["--people", args["people"]] if args.get("people") else []),
     }
     if step not in cmds:
         raise ValueError("unknown step")

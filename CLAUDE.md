@@ -47,6 +47,7 @@ Photos fly into their folders as labels come in. After sorting: **Sort with Clau
 | Sample sheets | `.venv/bin/python scripts/sheets.py --sample` (look at `work/sample/` to suggest folders) |
 | Labels (Claude) | `.venv/bin/python scripts/label_claude.py` |
 | Labels (Jev, paid) | `.venv/bin/python scripts/label_jev.py --estimate`, then without `--estimate` |
+| People (optional) | `.venv/bin/python scripts/faces.py --people "<examples folder>"` (one subfolder of example photos per person or group; unknown regulars go to `work/faces/unknown/`) |
 | Build folders | `.venv/bin/python scripts/apply.py "<output folder>"` |
 
 The open dashboard refreshes itself when these run.

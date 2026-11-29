@@ -36,7 +36,7 @@ Work goes in this order. Each step is small, and you can test it on your PC befo
 ## Phase 4: New features (pick which ones later)
 - 4.1 Undo a sort
 - 4.2 Search ("receipts from March")
-- 4.3 Group photos by person (faces)
+- 4.3 ✅ Group photos by person (faces): `scripts/faces.py`, "Sort by people" under Advanced
 
 ## Phase 5: Finish
 - 5.1 Update README for Windows

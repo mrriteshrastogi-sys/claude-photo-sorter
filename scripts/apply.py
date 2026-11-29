@@ -6,7 +6,7 @@ COPIES files into <output>/<Folder>/ and duplicates into <output>/_Review/duplic
 On a Mac (same disk) copies are APFS clones: instant and they take no extra space.
 Originals are never moved, renamed or deleted. Also writes sorted.csv and duplicates.csv.
 """
-import csv, glob, os, shutil, subprocess, sys
+import csv, glob, hashlib, os, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from common import CATEGORIES, DATA, JEV_OUT, LABELS, WORK, categories, load, save
@@ -55,6 +55,14 @@ save(os.path.join(DATA, "source.json"), src_info)
 shutil.copy(CATEGORIES, os.path.join(DATA, "categories.json"))
 
 dupe_of = {d: g for g in dupes for d in g["dupes"]}
+faces = load(os.path.join(DATA, "faces.json"), {})  # optional: People/<name>/ folders from scripts/faces.py
+if faces.get("library") != hashlib.sha1("".join(r["sha256"] for r in recs).encode()).hexdigest():
+    faces = {}  # made for a different scan
+people = {int(k): v for k, v in faces.get("matches", {}).items()}
+
+
+def safe(name):
+    return "".join("-" if ch in '<>:"/\\|?*' else ch for ch in name).strip(" .") or "Unnamed"
 byid = {r["id"]: r for r in recs}
 
 
@@ -100,6 +108,20 @@ with open(os.path.join(dest, "sorted.csv"), "w", newline="", encoding="utf-8-sig
             print(f"PROGRESS {n} {len(recs)}", flush=True)
         if n % 500 == 0:
             print(f"  copied {n}/{len(recs)}", flush=True)
+    for r in recs:  # a photo with several known people goes into each of their folders
+        if r["id"] in dupe_of:
+            continue
+        for name in people.get(r["id"], []):
+            folder = os.path.join("People", safe(name))
+            out_dir = os.path.join(dest, folder)
+            os.makedirs(out_dir, exist_ok=True)
+            target = os.path.join(out_dir, r["name"])
+            if os.path.exists(target):
+                b, e = os.path.splitext(r["name"])
+                target = os.path.join(out_dir, f"{b}__{r['id']}{e}")
+            if not os.path.exists(target):
+                copy(r["path"], target)
+            wc.writerow([os.path.relpath(target, dest), folder, r["path"]])
 
 counts = {}
 for r in recs:
@@ -108,6 +130,8 @@ for r in recs:
 print(f"Sorted into {dest}")
 for k, c in cats.items():
     print(f"  {c['label']:24} {counts.get(k, 0)}")
+for name in faces.get("groups", []):
+    print(f"  {'People/' + name:24} {sum(name in people.get(r['id'], []) and r['id'] not in dupe_of for r in recs)}")
 print(f"  {'_Review/duplicates':24} {len(dupe_of)}")
 if missing or fixed:
     print(f"  ({missing} files had no label and {fixed} had a wrong-type label; they went to the last folder of their kind)")
