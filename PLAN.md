@@ -11,9 +11,9 @@ Work goes in this order. Each step is small, and you can test it on your PC befo
 ## Phase 1: Make it work properly on Windows
 | # | Step | Files | How you check it |
 |---|---|---|---|
-| 1.1 | Open every file as UTF-8 (fixes the crash on the emoji in `categories.json`) | `scripts/*.py` | Sort a small real folder on your PC without errors |
-| 1.2 | Add `setup.bat` and `Start Photo Sorter.bat` | new files | Double-click opens the dashboard |
-| 1.3 | Show Windows instructions in messages (e.g. `winget install ffmpeg`, not `brew`) | `scan.py`, `server.py`, `setup` | Read the messages |
+| 1.1 ✅ | Open every file as UTF-8 (fixes the crash on the emoji in `categories.json`) | `scripts/*.py` | Sort a small real folder on your PC without errors |
+| 1.2 ✅ | Add `setup.bat` and `Start Photo Sorter.bat` | new files | Double-click opens the dashboard |
+| 1.3 🟡 | Show Windows instructions in messages (e.g. `winget install ffmpeg`, not `brew`) | `scan.py`, `server.py`, `setup` | Read the messages |
 | 1.4 | Hard links instead of full copies when on the same disk (no extra space) | `apply.py` | Disk free space barely changes after sorting |
 
 ## Phase 2: Speed for big libraries

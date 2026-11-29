@@ -129,7 +129,7 @@ if args.limit and args.limit < len(files):
     files = sorted(random.Random(0).sample(files, args.limit))
 print(f"Scanning {len(files)} files...", flush=True)
 if not HAS_FFMPEG and any(os.path.splitext(f)[1].lower() in VID for f in files):
-    print("  note: ffmpeg not installed, videos will get grey previews (Mac: brew install ffmpeg)")
+    print("  note: ffmpeg not installed, videos will get grey previews (" + ("Windows: winget install ffmpeg" if os.name == "nt" else "Mac: brew install ffmpeg") + ")")
 
 with ThreadPoolExecutor(8) as ex:
     recs = []
